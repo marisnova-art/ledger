@@ -241,7 +241,7 @@ function homeView() {
     '<section class="card s6 m7">' + compCard(m, 'expense') + '</section>' +
     '<section class="card s6 m8">' + compCard(m, 'income') + '</section>' +
     scoreCard(m) +
-    '<section class="card chart s6 m9"><div class="card-h"><span class="strong ct">최근 ' + nM + '개월</span><span class="legend small muted"><span><i style="background:var(--accent)"></i>' + T('in') + '</span><span><i style="background:var(--coral)"></i>' + T('out') + '</span><span>— ' + T('left') + '</span></span></div>' + '<div class="cbox">' + barChart(s6, 760) + '</div>' +
+    '<section class="card chart s6 m9"><div class="card-h"><span class="strong ct">최근 ' + nM + '개월</span><span class="legend small muted"><span><i style="background:var(--accent)"></i>' + T('in') + '</span><span><i style="background:var(--coral)"></i>' + T('out') + '</span><span>— ' + T('left') + '</span></span></div>' + '<div class="cbox">' + barChart(s6) + '</div>' +
       '<div class="stats three cstats" style="margin-top:0">' + chartStats('월평균 ', avgI, avgE) + '</div></section>';
 }
 
@@ -438,7 +438,7 @@ function render() {
   if (focus && (focus === 'q' || focus === 'qtop')) { const el = document.getElementById(focus) || document.getElementById(focus === 'q' ? 'qtop' : 'q'); if (el) { el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) {} } }
   try { localStorage.setItem('ledger.v2.book', b.id); } catch (e) {}
   onScroll();
-  fitCharts();
+  fitCharts(); requestAnimationFrame(fitCharts); // again after layout (mobile toolbars, fonts, scrollbars)
   moveTab();
 }
 // Bottom tab highlight slides from the last tab to the new one.
@@ -1134,10 +1134,15 @@ const CH = { s: null, avg: null, act: -1, area: null };
 // Charts are drawn at their on-screen width (1 SVG unit = 1px) so their 13px labels stay 13px on every screen.
 const CW = { bar: 760, area: 760 };
 function fitCharts() {
+  // Compare with the width the SVG was actually drawn at, so a chart drawn before the layout settled is always redrawn.
+  const drawnW = box => { const v = box.querySelector('svg') && box.querySelector('svg').getAttribute('viewBox'); return v ? Number(v.split(' ')[2]) : 0; };
   const bb = document.querySelector('.chart .cbox'), ab = document.querySelector('.chart .abox');
-  if (bb && CH.s) { const w = Math.round(bb.clientWidth); if (w > 100 && Math.abs(w - CW.bar) > 4) { CW.bar = w; bb.innerHTML = barChart(CH.s, w, CH.act < 0 ? CH.s.length - 1 : CH.act); } }
-  if (ab && CH.area) { const w = Math.round(ab.clientWidth); if (w > 100 && Math.abs(w - CW.area) > 4) { CW.area = w; ab.innerHTML = areaChart(CH.area[0], CH.area[1]); } }
+  if (bb && CH.s) { const w = Math.round(bb.clientWidth); if (w > 100 && Math.abs(w - drawnW(bb)) > 4) { CW.bar = w; bb.innerHTML = barChart(CH.s, w, CH.act < 0 ? CH.s.length - 1 : CH.act); } }
+  if (ab && CH.area) { const w = Math.round(ab.clientWidth); if (w > 100 && Math.abs(w - drawnW(ab)) > 4) { CW.area = w; ab.innerHTML = areaChart(CH.area[0], CH.area[1]); } }
 }
+// Any later size change of a chart box (font load, rotation, address bar) redraws it at the right width.
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitCharts()); new MutationObserver(() => document.querySelectorAll('.chart .cbox, .chart .abox').forEach(b => { if (!b.__ro) { b.__ro = 1; ro.observe(b); } })).observe(document.getElementById('app'), { childList: true, subtree: true }); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCharts);
 const chartStats = (pre, i, x) => '<div><span class="small muted">' + pre + T('in') + '</span><span class="v">' + won(i) + '</span></div><div><span class="small muted">' + pre + T('out') + '</span><span class="v">' + won(x) + '</span></div><div><span class="small muted">' + pre + T('left') + '</span><span class="v">' + signed(i - x) + '</span></div>';
 function chartFocus(i) {
   const box = document.querySelector('.chart .cbox'), st = document.querySelector('.chart .cstats');
@@ -1158,6 +1163,7 @@ function searchUpdate(id) {
   if (!v || document.activeElement !== document.getElementById(id)) { render(); return; }
   if (id === 'qtop') {
     v.innerHTML = { home: homeView, list: listView, assets: assetsView, alerts: alertsView, settings: settingsView }[V.view]();
+    fitCharts();
     document.querySelectorAll('.nav [data-go], .tabbar [data-go]').forEach(b => { if (b.dataset.go === V.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     return;
   }
