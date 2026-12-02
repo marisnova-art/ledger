@@ -579,3 +579,29 @@ html, body { overscroll-behavior: none; }
   background: color-mix(in srgb, var(--ink) 4%, transparent); border-bottom: 1px solid var(--line); border-radius: var(--cr) var(--cr) 0 0; }
 @media (max-width: 959px) { .card { --cpy: 18px; --cpx: 14px; --cr: 20px; } }
 .card-h > .ct { min-width: 0; }
+
+/* Transfers (옮긴 돈 / 잔액 맞추기): neutral, never counted as in/out */
+.tx.r-mv { background: var(--soft); min-height: 66px; padding: 10px 14px; margin-bottom: 6px; border-bottom: 0; border-radius: 14px; }
+button.tx.r-mv:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.ic.mv { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
+.tx .amt.mvamt { color: var(--muted); }
+.seg button.mv[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* Account sheet: current balance box */
+.balbox { display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: var(--soft); }
+.balbox .kv .strong { font-size: var(--t2); }
+.balbox .chips { margin-top: 0; }
+.save.danger-fill { background: var(--coral); color: #fff; }
+.save:disabled { opacity: .45; }
+
+/* Attachments: photo thumbnails and file tiles */
+.att { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.att-t { position: relative; display: grid; gap: 4px; min-width: 0; }
+.att-open { width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: var(--soft); padding: 0; display: grid; place-items: center; }
+.att-open img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.att-ic { display: grid; justify-items: center; gap: 6px; color: var(--muted); }
+.att-ic svg.i { width: 28px; height: 28px; }
+.att-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att-x { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: rgba(0,0,0,.55); color: #fff; padding: 0; }
+.att-x svg.i { width: 16px; height: 16px; }
+.att-acts { display: flex; gap: 8px; flex-wrap: wrap; }

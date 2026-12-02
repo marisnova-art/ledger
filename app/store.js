@@ -140,6 +140,8 @@ export function loadDemo() {
     S.txs.push(T(mm + '-07', '스타벅스', 'c2', 'expense', 5600, { time: '08:40' }));
     if (i % 2) S.txs.push(T(mm + '-20', '당근마켓 판매', 'c8', 'income', 30000 + i * 5000, { time: '19:00' }));
   });
+  S.txs.push(T(months[4] + '-21', '중고 판매', 'c8', 'income', 80000, { account_id: 'a2', time: '15:00' }));
+  S.txs.push(T(months[5] + '-01', '현금 입금', null, 'transfer', 50000, { account_id: 'a2', to_account_id: 'a1', time: '11:20' }));
   S.txs = S.txs.filter(x => x.date <= t);
   S.assets = [{ id: 's1', book_id: B, name: '청년 적금', type: 'deposit', value: 4280000, sort: 1 }, { id: 's2', book_id: B, name: '업비트', type: 'invest', value: 51000, cost: 104000, sort: 2 }];
   S.snaps = [{ asset_id: 's1', date: months[3] + '-01', value: 3600000 }, { asset_id: 's1', date: months[4] + '-01', value: 3900000 }, { asset_id: 's1', date: months[5] + '-01', value: 4280000 },
@@ -154,6 +156,18 @@ export async function uploadReceipt(blob) {
   const { error } = await S.sb.storage.from(RECEIPTS).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
   if (error) throw error;
   return path;
+}
+// Any attachment (photo, PDF, Word, Excel, HWP…) up to 10MB. Returns {path, name, type, size}.
+export const MAX_FILE = 10 * 1024 * 1024;
+export async function uploadFile(blob, name, type) {
+  if (S.demo || !S.sb || !S.user) throw new Error('demo');
+  if (blob.size > MAX_FILE) throw new Error('too_big');
+  const ext = ((String(name || '').match(/\.([a-z0-9]{1,6})$/i) || [])[1] || (type === 'image/jpeg' ? 'jpg' : 'bin')).toLowerCase();
+  const path = S.user.id + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const ct = type || blob.type || 'application/octet-stream';
+  const { error } = await S.sb.storage.from(RECEIPTS).upload(path, blob, { contentType: ct, upsert: false });
+  if (error) throw error;
+  return { path, name: String(name || ('파일.' + ext)).slice(0, 120), type: ct, size: blob.size };
 }
 export async function receiptUrl(path) {
   if (!path || S.demo || !S.sb) return null;

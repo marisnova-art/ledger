@@ -55,7 +55,11 @@ export const P = {
   tag: 'M3 12V3h9l9 9-9 9zM8 8h.01',
   logout: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',
   undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
-  cash: 'M3 7h18v10H3zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z'
+  cash: 'M3 7h18v10H3zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6z',
+  file: 'M14 3H6v18h12V7l-4-4zM14 3v4h4M9 13h6M9 17h6',
+  clip: 'M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5',
+  swap: 'M4 8h15l-4-4M20 16H5l4 4',
+  adjust: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4'
 };
 export const icon = (k, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (CI[k] ? CI[k][0] : P[k] || P.tag) + '"/></svg>';
 

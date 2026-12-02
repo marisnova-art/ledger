@@ -62,12 +62,14 @@ export function aiParse(text, { sb, cats, accts, now, image }) {
     if (!Array.isArray(data.items)) { aiInfo.err = '응답 형식 오류'; return null; }
     aiInfo.model = String(data.model || ''); aiInfo.why = String(data.gemini || '');
     const items = data.items.map(it => ({
-      date: /^\d{4}-\d{2}-\d{2}$/.test(it.date) && it.date <= t ? it.date : t,
+      // Bills may carry a payment/due date a few weeks ahead; anything else in the future becomes today.
+      date: /^\d{4}-\d{2}-\d{2}$/.test(it.date) && (it.date <= t || (it.memo && it.date <= addDays(t, 40))) ? it.date : t,
       time: /^\d{2}:\d{2}$/.test(it.time) ? it.time : '',
       type: it.type === 'income' ? 'income' : 'expense',
       amount: Math.abs(Math.round(Number(it.amount) || 0)),
       description: String(it.description || '').slice(0, 60),
       vendor: String(it.vendor || '').slice(0, 40),
+      memo: String(it.memo || '').slice(0, 60),
       category_id: catIds.has(it.category_id) ? it.category_id : null,
       account_id: acctIds.has(it.account_id) ? it.account_id : null
     })).filter(it => it.amount > 0);

@@ -14,6 +14,10 @@ export const mainAcct = () => { const l = rawAccts(); return l.find(a => (a.deta
 export const accts = () => { const l = rawAccts(), m = mainAcct(); return m ? [m, ...l.filter(a => a !== m)] : l; };
 export const recs = () => S.recs.filter(r => r.book_id === book().id);
 export const assets = () => S.assets.filter(a => a.book_id === book().id).sort((a, b) => a.sort - b.sort);
+// Files on a transaction or recurring item: the old single receipt photo (receipt_path) plus attachments[].
+export const txFiles = t => (t && t.receipt_path ? [{ path: t.receipt_path, name: '영수증.jpg', type: 'image/jpeg', legacy: true }] : []).concat(t && Array.isArray(t.attachments) ? t.attachments : []);
+// A balance correction: a transfer with only one side. It moves one balance and is never 들어온/나간 돈.
+export const isAdjust = t => t.type === 'transfer' && (!t.account_id || !t.to_account_id);
 export const catOf = id => S.cats.find(c => c.id === id);
 export const acctOf = id => S.accts.find(a => a.id === id);
 

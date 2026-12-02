@@ -80,7 +80,7 @@ export async function onRequestPost({ request, env }) {
             date: { type: 'string' }, time: { type: 'string' },
             type: { type: 'string', enum: ['expense', 'income'] },
             amount: { type: 'integer' },
-            description: { type: 'string' }, vendor: { type: 'string' },
+            description: { type: 'string' }, vendor: { type: 'string' }, memo: { type: 'string' },
             category_id: { type: 'string' }, account_id: { type: 'string' }
           },
           required: ['date', 'time', 'type', 'amount', 'description', 'vendor', 'category_id', 'account_id']
@@ -92,13 +92,14 @@ export async function onRequestPost({ request, env }) {
 
   const system = [
     'You turn short Korean money notes into ledger entries for a bookkeeping app. Reply with JSON only: {"items":[...]}.',
-    'Each item: date (YYYY-MM-DD), time (HH:MM 24h or ""), type ("expense" or "income"), amount (positive integer won), description (short Korean label of the item), vendor (shop or person, or ""), category_id, account_id.',
-    'Today is ' + today + '. Resolve 오늘/어제/그제/요일/월일 against today. Never a future date; a month/day after today means last year.',
+    'Each item: date (YYYY-MM-DD), time (HH:MM 24h or ""), type ("expense" or "income"), amount (positive integer won), description (short Korean label of the item), vendor (shop or person, or ""), memo (short note or ""), category_id, account_id.',
+    'Today is ' + today + '. Resolve 오늘/어제/그제/요일/월일 against today. Never a future date (a month/day after today means last year), except a bill\'s payment/due date, which may be up to 40 days after today.',
     'Time words: 아침 08:00, 점심 12:30, 오후 15:00, 저녁 19:00, 밤 22:00, 새벽 03:00. Otherwise "" unless stated.',
     'Amounts: 2만3천 = 23000, 1.5만 = 15000. Income words: 입금, 받음, 월급, 급여, 환급, 용돈, 이자, 판매, 정산, 캐시백.',
     'category_id must be the id of one of the user categories below with the same type, closest in meaning; "" only if none fits.',
     'account_id must be the id of one of the user accounts below only if the note names it (or 카드/현금 matches its type); else "".',
     'If there is no amount for something, leave it out. If nothing is found, return {"items":[]}.',
+    'Bills (통신요금·휴대폰·인터넷 고지서, 관리비, 전기·가스·수도 요금, 카드 명세서, 보험료 등) usually charge LAST month\'s usage this month. The title shows the usage month (예: "2026년 10월분", "10월 사용분", 사용기간 10.01~10.31), but the money goes out on the payment day. For date use the payment date in this order: 납부일/출금일/결제일/이체일/자동이체일, else 납기일/납부기한, else the issue date (발행일/작성일). Never use the usage month or its last day as the date. Put the usage month in memo like "10월 사용분" and keep it in description too, like "10월분 관리비". If the payment day is only a day number (매월 25일), use that day in the month after the usage month.',
     'Images are receipts or bank/card app screenshots. A receipt = one item with the total paid, the shop as vendor, and the receipt date/time. A transaction list = one item per row; use each row\'s sign or in/out column for type. Skip balances, subtotals, cancelled rows and anything unreadable.',
     'User categories: ' + JSON.stringify(cats),
     'User accounts: ' + JSON.stringify(accts)
